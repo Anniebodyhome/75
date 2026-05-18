@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAPAN 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Bebas+Neue&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#1a1a1d;       /* 背景：鈦深灰 */
+  --card-dark:#111113; /* 卡片：更深的炭黑 (比背景深) */
+  --text-light:#ececec; 
+  
+  --top-h:170px;   
+  --drawer-h:200px; 
+}
+html,body{height:100%}
+body{
+  background:var(--bg); 
+  font-family:'Noto Sans TC',sans-serif;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+
+/* ── CANVAS BG ── */
+#bgCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+/* ── HEADER ── */
+.header{
+  position:relative;z-index:10;
+  text-align:center;
+  padding:56px 20px 16px;
+}
+.header .eyebrow{
+  font-family:'Share Tech Mono',monospace;
+  font-size:14px;letter-spacing:.6em;
+  color:#666;text-transform:uppercase;margin-bottom:14px;
+}
+.header h1{
+  font-family:'Bebas Neue','Noto Sans TC',sans-serif;
+  font-size:clamp(48px,10vw,78px);
+  letter-spacing:.2em;
+  background:linear-gradient(90deg,#888 0%,#fff 35%,#aaa 55%,#fff 75%,#888 100%);
+  background-size:200% auto;
+  animation:hshine 5s linear infinite;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;line-height:1.3;padding-bottom:10px;
+}
+@keyframes hshine{0%{background-position:0%}100%{background-position:200%}}
+.header .sub{
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;color:#888;letter-spacing:.35em;margin-top:14px;
+}
+
+/* ── STAGE ── */
+.stage{
+  position:relative;z-index:10;
+  display:flex;align-items:flex-start;
+  justify-content:center;
+  gap:clamp(24px,3.5vw,56px);
+  padding:48px clamp(12px,5vw,80px) 120px;
+}
+
+/* ══════════════════════════════
+   CARD WRAPPER
+   ══════════════════════════════ */
+.card {
+  position: relative;
+  width: clamp(220px, 24vw, 260px);
+  flex-shrink: 0;
+  cursor: pointer;
+  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card:hover, .card.active {
+  z-index: 10;
+}
+
+@media (hover: hover) {
+  .card:hover { transform: translateY(-12px); }
+}
+.card.active { transform: translateY(-12px); }
+
+/* 兄弟卡片 Dim */
+.stage:has(.card:hover) .card:not(:hover) .card-top-panel,
+.stage:has(.card.active) .card:not(.active) .card-top-panel {
+  opacity: 0.35;
+  transform: scale(0.96);
+}
+
+/* ══════════════════════════════
+   上半部：純直角炭黑色面板
+   ══════════════════════════════ */
+.card-top-panel {
+  position: relative;
+  height: var(--top-h);
+  border-radius: 0; 
+  background: var(--card-dark); 
+  border: 1px solid rgba(255, 255, 255, 0.03); 
+  z-index: 2;
+  
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  transition: box-shadow 0.4s ease;
+}
+
+/* 100% 還原原汁原味強烈霓虹螢光陰影 */
+.card-top-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;           
+  z-index: 1;           
+  transition: opacity 0.4s ease;
+  
+  box-shadow: 
+    inset 0 0 60px whitesmoke,
+    inset 20px 0 80px #f0f,
+    inset -20px 0 80px #0ff,
+    inset 20px 0 300px #f0f,
+    inset -20px 0 300px #0ff,
+    0 0 50px #fff,
+    -10px 0 80px #f0f,
+    10px 0 80px #0ff;
+}
+
+.card-icon, .card-label, .card-id {
+  position: relative;
+  z-index: 2; 
+}
+
+/* ── ICON ── */
+.card-icon {
+  width: 40px; height: 40px;
+  stroke: #ffffff; 
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round; stroke-linejoin: round;
+  
+  transform: translateZ(0) scale(1);
+  will-change: transform;
+  transition: stroke 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── LABEL ── */
+.card-label {
+  font-weight: 700; font-size: 15px;
+  color: #ffffff; 
+  letter-spacing: 0.05em;
+  transition: color 0.4s ease;
+}
+
+/* ── CARD ID ── */
+.card-id {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.3);
+  letter-spacing: 0.14em;
+  transition: opacity 0.3s;
+  position: absolute; bottom: 13px;
+}
+
+/* ══════════════════════════════
+   下半部：純白卡片 (電腦版設定)
+   ══════════════════════════════ */
+.card-drawer {
+  position: absolute;
+  top: var(--top-h);
+  left: 0;
+  width: 100%;
+  height: var(--drawer-h);
+  border-radius: 0; 
+  background: #ffffff; 
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+  
+  transform: translateY(-15px);
+  clip-path: inset(0 0 100% 0);
+  
+  transition:
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.35s ease,
+    box-shadow 0.4s ease;
+}
+
+.card-drawer-inner {
+  height: 100%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 16px;
+  padding: 0 28px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.card-desc {
+  font-size: 12px;
+  color: #444444; 
+  line-height: 1.7;
+  font-weight: 400;
+}
+
+/* ── BUTTON ── */
+.card-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 7px 22px;
+  border: 1px solid #c8c8cc; 
+  background: transparent;
+  color: #222222; 
+  font-size: 11px;
+  font-family: 'Noto Sans TC', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  border-radius: 0;
+  transition: all 0.25s ease;
+}
+.card-btn:hover {
+  background: #1a1a1c; 
+  border-color: #1a1a1c;
+  color: #ffffff; 
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+/* ══════════════════════════════
+   狀態控制（滑鼠移入 / 手機點擊激活）
+   ══════════════════════════════ */
+.card:hover .card-top-panel, .card.active .card-top-panel {
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+}
+.card:hover .card-top-panel::after, .card.active .card-top-panel::after { 
+  opacity: 1; 
+}
+.card:hover .card-icon, .card.active .card-icon { 
+  stroke: #000000; 
+  transform: translateZ(0) scale(1.05); 
+}
+.card:hover .card-label, .card.active .card-label { 
+  color: #000000; 
+}
+.card:hover .card-id, .card.active .card-id { 
+  opacity: 0; 
+}
+
+/* 下拉滑開 */
+.card:hover .card-drawer, .card.active .card-drawer {
+  transform: translateY(-1px); 
+  clip-path: inset(0 0 0 0);   
+  opacity: 1;
+  pointer-events: auto;
+  
+  box-shadow: 
+    0 25px 50px rgba(0, 0, 0, 0.4), 
+    0 10px 20px rgba(0, 0, 0, 0.25);
+}
+
+@media (hover: hover) {
+  .card:hover .card-top-panel { border-radius: 0; }
+}
+
+/* ══════════════════════════════
+   RESPONSIVE (手機響應式優化版)
+   ══════════════════════════════ */
+@media(min-width:701px) and (max-width:1024px){
+  .stage{gap:clamp(16px,2.5vw,36px);padding:36px clamp(10px,4vw,48px) 90px;}
+  .card{width:clamp(190px,26vw,240px);}
+  .header h1{font-size:clamp(40px,8vw,62px);}
+}
+
+@media(max-width:700px){
+  :root{
+    --top-h: 76px;
+    --drawer-h: 140px; 
+  }
+
+  .stage{
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 80px;
+    gap: 20px; 
+  }
+  
+  .card{
+    width: min(360px, 92vw);
+    transform: none !important; 
+  }
+
+  .stage:has(.card.active) .card:not(.active) .card-top-panel {
+    opacity: 0.6;
+  }
+
+  .card-top-panel {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 0 20px;
+    border-radius: 0 !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  }
+  
+  .card-icon{ width: 28px; height: 28px; }
+  .card-label{ font-size: 14px; }
+  .card-id{ display: none; }
+
+  /* ⚠️ 手機版下拉卡片外殼：補上 overflow: hidden 徹底消滅漂浮文字 */
+  .card-drawer {
+    position: relative;
+    top: 0; left: 0;
+    width: 100%;
+    height: 0; 
+    overflow: hidden; /* 🟢 修正核心：高度為0時，內部文字絕對不外漏 */
+    margin-top: -1px; 
+    border-radius: 0 !important;
+    opacity: 0;
+    pointer-events: none;
+    clip-path: none !important; 
+    transform: none !important;
+    
+    transition: 
+      height 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+      opacity 0.3s ease, 
+      box-shadow 0.4s ease;
+  }
+
+  /* 手機點擊展開 */
+  .card.active .card-drawer {
+    height: var(--drawer-h); 
+    opacity: 1;
+    pointer-events: auto;
+    background: #ffffff; 
+    box-shadow:
+      0 10px 20px rgba(0, 0, 0, 0.2),
+      0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .card-drawer-inner {
+    height: var(--drawer-h);
+    padding: 0 20px;
+  }
+}
+
+@media(min-width:1400px){
+  .card{width:clamp(260px,17vw,310px);}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="header">
+  <div class="eyebrow">JAPAN · 2027</div>
+  <h1>越後湯澤</h1>
+  <div class="sub">2027/1/7 — 2027/1/11</div>
+</div>
+
+<div class="stage" id="stage">
+
+  <div class="card" id="c1">
+    <div class="card-top-panel">
+      <div class="card-id">TRANSPORT</div>
+      <svg class="card-icon" viewBox="0 0 24 24">
+        <rect x="4" y="3" width="16" height="13" rx="0"/>
+        <path d="M4 10h16"/>
+        <path d="M9 17l-2 4M15 17l2 4"/>
+        <circle cx="9" cy="6.5" r="1"/><circle cx="15" cy="6.5" r="1"/>
+      </svg>
+      <div class="card-label">交通資訊</div>
+    </div>
+    <div class="card-drawer">
+      <div class="card-drawer-inner">
+        <p class="card-desc">新幹線・巴士・接駁車<br>詳細交通路線與時刻表</p>
+        <a class="card-btn" href="#transport">Read More</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="c2">
+    <div class="card-top-panel">
+      <div class="card-id">ITINERARY</div>
+      <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="0"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+        <line x1="8" y1="15" x2="14" y2="15"/>
+        <line x1="8" y1="18" x2="12" y2="18"/>
+      </svg>
+      <div class="card-label">每日行程</div>
+    </div>
+    <div class="card-drawer">
+      <div class="card-drawer-inner">
+        <p class="card-desc">1/7 — 1/11<br>五天四夜完整行程規劃</p>
+        <a class="card-btn" href="#itinerary">Read More</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="c3">
+    <div class="card-top-panel">
+      <div class="card-id">HOTELS</div>
+      <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 22V8l9-6 9 6v14"/>
+        <path d="M9 22v-6h6v6"/>
+        <rect x="9" y="9" width="2" height="2"/>
+        <rect x="13" y="9" width="2" height="2"/>
+      </svg>
+      <div class="card-label">住宿資訊</div>
+    </div>
+    <div class="card-drawer">
+      <div class="card-drawer-inner">
+        <p class="card-desc">溫泉旅館・雪景套房<br>訂房資訊與設施介紹</p>
+        <a class="card-btn" href="#hotel">Read More</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ── 智慧型手機觸控點擊收折輔助 JS ── */
+const cards = document.querySelectorAll('.card');
+cards.forEach(card => {
+  card.addEventListener('click', function(e) {
+    if (e.target.closest('.card-btn')) return; 
+    
+    const isActive = this.classList.contains('active');
+    cards.forEach(c => c.classList.remove('active')); 
+    
+    if (!isActive) {
+      this.classList.add('active'); 
+    }
+  });
+});
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.card')) {
+    cards.forEach(c => c.classList.remove('active'));
+  }
+});
+
+/* ── BACKGROUND CANVAS (低調浮動背景光霧) ── */
+const cv=document.getElementById('bgCanvas');
+const cx=cv.getContext('2d');
+let W,H,orbs=[];
+const COLORS=['#161619','#1a1a1d','#202023','#131315','#252529'];
+
+function initCanvas(){
+  W=cv.width=window.innerWidth;
+  H=cv.height=window.innerHeight;
+  orbs=Array.from({length:8},(_,i)=>({
+    x:Math.random()*W,y:Math.random()*H,
+    r:200+Math.random()*220,
+    vx:(Math.random()-.5)*.08,vy:(Math.random()-.5)*.08,
+    color:COLORS[i%COLORS.length],
+    a:.25+Math.random()*.35 
+  }));
+}
+function hexToRgba(h,a){
+  const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function drawBg(){
+  cx.clearRect(0,0,W,H);
+  cx.fillStyle='#1a1a1d'; 
+  cx.fillRect(0,0,W,H);
+  orbs.forEach(o=>{
+    const g=cx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);
+    g.addColorStop(0,hexToRgba(o.color,o.a));
+    g.addColorStop(1,hexToRgba(o.color,0));
+    cx.beginPath();cx.arc(o.x,o.y,o.r,0,Math.PI*2);
+    cx.fillStyle=g;cx.fill();
+    o.x+=o.vx;o.y+=o.vy;
+    if(o.x<-o.r)o.x=W+o.r;if(o.x>W+o.r)o.x=-o.r;
+    if(o.y<-o.r)o.y=H+o.r;if(o.y>H+o.r)o.y=-o.r;
+  });
+  requestAnimationFrame(drawBg);
+}
+initCanvas();drawBg();
+window.addEventListener('resize',initCanvas);
+</script>
+</body>
+</html>
